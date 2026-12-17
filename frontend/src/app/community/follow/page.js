@@ -14,8 +14,8 @@ import {
     Search
 } from "lucide-react";
 
-const API = "http://localhost:5000/api/community";
-const API_ORIGIN = "http://localhost:5000";
+const API = "${process.env.NEXT_PUBLIC_API_URL}/api/community";
+const API_ORIGIN = "${process.env.NEXT_PUBLIC_API_URL}";
 
 function getProfileImageUrl(profileImage) {
     if (!profileImage) return "";
@@ -339,8 +339,8 @@ export default function FollowPage() {
                                     setSearch("");
                                 }}
                                 className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${activeTab === tab.id
-                                        ? "bg-violet-600 text-white"
-                                        : "border border-white/10 bg-[#171622] text-zinc-400 hover:text-white"
+                                    ? "bg-violet-600 text-white"
+                                    : "border border-white/10 bg-[#171622] text-zinc-400 hover:text-white"
                                     }`}
                             >
                                 <Icon size={17} />

@@ -18,7 +18,7 @@ import {
     Clock
 } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+const API = "/${process.env.NEXT_PUBLIC_API_URL}api";
 
 
 const getAuthHeaders = () => ({

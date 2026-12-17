@@ -220,7 +220,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                "http://localhost:5000/api/community/stats",
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/stats`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -247,7 +247,7 @@ export default function CommunityPage() {
             setNotificationsLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/community/notifications",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -286,7 +286,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                `http://localhost:5000/api/community/notifications/${notificationId}/read`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications/${notificationId}/read`,
                 {
                     method: "PATCH",
                     headers: {
@@ -389,7 +389,7 @@ export default function CommunityPage() {
 
             // FETCH LATEST POSTS FROM DATABASE
             const response = await fetch(
-                "http://localhost:5000/api/community/posts",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -498,7 +498,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                "http://localhost:5000/api/community/notifications/read-all",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications/read-all",
                 {
                     method: "PATCH",
                     headers: {
@@ -542,7 +542,7 @@ export default function CommunityPage() {
             }
 
             const response = await fetch(
-                "http://localhost:5000/api/community/growth-community",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/growth-community",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -591,7 +591,7 @@ export default function CommunityPage() {
             };
 
             const meResponse = await fetch(
-                "http://localhost:5000/api/auth/me",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/auth/me",
                 { headers }
             );
 
@@ -609,9 +609,9 @@ export default function CommunityPage() {
                 leaderboardResponse,
                 statsResponse
             ] = await Promise.all([
-                fetch("http://localhost:5000/api/community/users", { headers }),
-                fetch("http://localhost:5000/api/community/leaderboard", { headers }),
-                fetch("http://localhost:5000/api/community/stats", { headers })
+                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/users", { headers }),
+                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/leaderboard", { headers }),
+                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/stats", { headers })
             ]);
 
             const usersData = await usersResponse.json();
@@ -645,7 +645,7 @@ export default function CommunityPage() {
 
             // LOAD FOLLOWING LIST
             const followingResponse = await fetch(
-                "http://localhost:5000/api/community/following",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/following",
                 { headers }
             );
 
@@ -661,7 +661,7 @@ export default function CommunityPage() {
 
             // LOAD POSTS
             const postsResponse = await fetch(
-                "http://localhost:5000/api/community/posts",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
                 { headers }
             );
 
@@ -709,7 +709,7 @@ export default function CommunityPage() {
         loadCommunityData();
         loadNotifications();
 
-        const socket = io("http://localhost:5000", {
+        const socket = io("${process.env.NEXT_PUBLIC_API_URL}", {
             auth: { token }
         });
 
@@ -882,7 +882,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/community/follow/${userId}`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/follow/${userId}`,
                 {
                     method: isFollowing ? "DELETE" : "POST",
                     headers: {
@@ -925,7 +925,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/community/posts/${id}/like`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${id}/like`,
                 {
                     method: "POST",
                     headers: {
@@ -974,7 +974,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                "http://localhost:5000/api/community/posts",
+                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
                 {
                     method: "POST",
                     headers: {
@@ -1049,7 +1049,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/community/posts/${postId}/comments`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}/comments`,
                 {
                     method: "POST",
                     headers: {
@@ -1109,7 +1109,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/community/posts/${postId}/comments/${commentId}`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}/comments/${commentId}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -1159,7 +1159,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/community/posts/${postId}`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}`,
                 {
                     method: "DELETE",
                     headers: {

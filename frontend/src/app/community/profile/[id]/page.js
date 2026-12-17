@@ -20,10 +20,10 @@ import {
     ChevronDown,
 } from "lucide-react";
 
-const API = "http://localhost:5000/api/community";
+const API = "${process.env.NEXT_PUBLIC_API_URL}/api/community";
 
 const API_ORIGIN = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    process.env.NEXT_PUBLIC_API_URL || "${process.env.NEXT_PUBLIC_API_URL}"
 ).replace(/\/api\/?$/, "").replace(/\/$/, "");
 
 const getProfileImageUrl = (image) => {

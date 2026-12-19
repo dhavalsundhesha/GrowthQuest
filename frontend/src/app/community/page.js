@@ -28,12 +28,15 @@ import {
     FileText
 } from "lucide-react";
 
+const API_BASE = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
+const API_URL = /\/api$/i.test(API_BASE)
+    ? API_BASE
+    : `${API_BASE}/api`;
 
-const API_BASE =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
+const API_ORIGIN = API_URL.replace(/\/api$/i, "");
 
 function getProfileImageUrl(profileImage) {
     if (!profileImage) return "";
@@ -46,10 +49,7 @@ function getProfileImageUrl(profileImage) {
 }
 
 export default function CommunityPage() {
-
-
     const audioContextRef = useRef(null);
-
 
     function playNotificationSound() {
         try {
@@ -88,15 +88,12 @@ export default function CommunityPage() {
                 oscillator.stop(startTime + duration);
             }
 
-            // Unique double notification sound
             playTone(720, now, 0.16);
             playTone(520, now + 0.17, 0.24);
-
         } catch (error) {
             console.error("Notification sound error:", error);
         }
     }
-
 
     function enableNotificationSound() {
         try {
@@ -112,7 +109,6 @@ export default function CommunityPage() {
             if (audioContextRef.current.state !== "running") {
                 audioContextRef.current.resume();
             }
-
         } catch (error) {
             console.error("Audio activation error:", error);
         }
@@ -135,7 +131,6 @@ export default function CommunityPage() {
         };
     }, []);
 
-
     // NOTIFICATIONS
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -156,7 +151,6 @@ export default function CommunityPage() {
 
     const [notificationsLoading, setNotificationsLoading] = useState(false);
     const [toastNotification, setToastNotification] = useState(null);
-
     const [highlightedPostId, setHighlightedPostId] = useState(null);
 
     // COMMUNITY
@@ -194,8 +188,6 @@ export default function CommunityPage() {
     const [expandedComments, setExpandedComments] = useState({});
     const [commentLoading, setCommentLoading] = useState(null);
 
-
-
     // UPDATE NOTIFICATION SETTINGS
     function updateNotificationSetting(key, value) {
         setNotificationSettings(previous => {
@@ -220,7 +212,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/stats`,
+                `${API_URL}/community/stats`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -247,7 +239,7 @@ export default function CommunityPage() {
             setNotificationsLoading(true);
 
             const response = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications",
+                `${API_URL}/community/notifications`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -271,7 +263,6 @@ export default function CommunityPage() {
 
             setNotifications(loadedNotifications);
             setUnreadCount(data.unreadCount || 0);
-
         } catch (error) {
             console.error("NOTIFICATIONS ERROR:", error);
         } finally {
@@ -286,7 +277,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications/${notificationId}/read`,
+                `${API_URL}/community/notifications/${notificationId}/read`,
                 {
                     method: "PATCH",
                     headers: {
@@ -312,20 +303,12 @@ export default function CommunityPage() {
             );
 
             setUnreadCount(previous => Math.max(0, previous - 1));
-
         } catch (error) {
             console.error("MARK READ ERROR:", error);
         }
     }
 
-
     // OPEN EXACT POST FROM NOTIFICATION
-
-    // OPEN EXACT POST FROM NOTIFICATION
-
-    // OPEN EXACT POST FROM NOTIFICATION
-
-
     async function handleNotificationClick(notification) {
         try {
             if (!notification.isRead) {
@@ -335,18 +318,15 @@ export default function CommunityPage() {
             setNotificationOpen(false);
             setNotificationSettingsOpen(false);
 
-
-            // FOLLOW NOTIFICATION: REQUEST OR NORMAL FOLLOW
+            // FOLLOW NOTIFICATION
             if (notification.type === "follow") {
                 const message = (notification.message || "").toLowerCase();
 
-                // Follow request opens Requests tab
                 if (message.includes("follow request")) {
                     window.location.href = "/community/follow?tab=requests";
                     return;
                 }
 
-                // Normal follow opens sender profile
                 const senderId =
                     typeof notification.sender === "object"
                         ? notification.sender?._id
@@ -363,7 +343,6 @@ export default function CommunityPage() {
                 window.location.href = `/community/profile/${senderId}`;
                 return;
             }
-
 
             const postId =
                 typeof notification.postId === "object"
@@ -387,9 +366,8 @@ export default function CommunityPage() {
                 throw new Error("Please login again.");
             }
 
-            // FETCH LATEST POSTS FROM DATABASE
             const response = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
+                `${API_URL}/community/posts`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -404,7 +382,6 @@ export default function CommunityPage() {
                 throw new Error(data.message || "Could not verify post.");
             }
 
-            // CHECK POST EXISTS
             const latestPost = (data.posts || []).find(
                 post => String(post._id) === targetId
             );
@@ -451,7 +428,6 @@ export default function CommunityPage() {
                 }
             }
 
-            // POST AND COMMENT EXIST
             setActiveTab("Feed");
 
             if (notification.type === "comment") {
@@ -481,7 +457,6 @@ export default function CommunityPage() {
                     current === targetId ? null : current
                 );
             }, 3000);
-
         } catch (error) {
             console.error("Notification click error:", error);
 
@@ -498,7 +473,7 @@ export default function CommunityPage() {
             if (!token) return;
 
             const response = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/notifications/read-all",
+                `${API_URL}/community/notifications/read-all`,
                 {
                     method: "PATCH",
                     headers: {
@@ -523,7 +498,6 @@ export default function CommunityPage() {
             );
 
             setUnreadCount(0);
-
         } catch (error) {
             console.error("MARK ALL READ ERROR:", error);
         }
@@ -542,7 +516,7 @@ export default function CommunityPage() {
             }
 
             const response = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/growth-community",
+                `${API_URL}/community/growth-community`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -560,7 +534,6 @@ export default function CommunityPage() {
             }
 
             setGrowthCommunity(data.learners || []);
-
         } catch (error) {
             console.error("GROWTH COMMUNITY ERROR:", error);
             setCommunityError(error.message);
@@ -591,7 +564,7 @@ export default function CommunityPage() {
             };
 
             const meResponse = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/auth/me",
+                `${API_URL}/auth/me`,
                 { headers }
             );
 
@@ -602,18 +575,19 @@ export default function CommunityPage() {
             }
 
             const currentUser = meData.user || meData;
-            setCurrentUserId(currentUser._id || currentUser.id || "");
+
+            setCurrentUserId(
+                currentUser._id || currentUser.id || ""
+            );
 
             const [
                 usersResponse,
                 leaderboardResponse,
                 statsResponse
             ] = await Promise.all([
-                fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/community/users`
-                ),
-                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/leaderboard", { headers }),
-                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/stats", { headers })
+                fetch(`${API_URL}/community/users`, { headers }),
+                fetch(`${API_URL}/community/leaderboard`, { headers }),
+                fetch(`${API_URL}/community/stats`, { headers })
             ]);
 
             const usersData = await usersResponse.json();
@@ -638,6 +612,7 @@ export default function CommunityPage() {
 
             setUsers(usersData.users || []);
             setLeaderboard(leaderboardData.leaderboard || []);
+
             setCommunityStats(statsData.stats || {
                 totalMembers: 0,
                 followingCount: 0,
@@ -647,7 +622,7 @@ export default function CommunityPage() {
 
             // LOAD FOLLOWING LIST
             const followingResponse = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/following",
+                `${API_URL}/community/following`,
                 { headers }
             );
 
@@ -663,7 +638,7 @@ export default function CommunityPage() {
 
             // LOAD POSTS
             const postsResponse = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
+                `${API_URL}/community/posts`,
                 { headers }
             );
 
@@ -692,10 +667,11 @@ export default function CommunityPage() {
                     commentsList: post.comments || []
                 }))
             );
-
         } catch (error) {
             console.error("Community error:", error);
-            setCommunityError(error.message || "Could not load community");
+            setCommunityError(
+                error.message || "Could not load community"
+            );
         } finally {
             setLoadingUsers(false);
             setLoadingPosts(false);
@@ -711,12 +687,16 @@ export default function CommunityPage() {
         loadCommunityData();
         loadNotifications();
 
-        const socket = io("${process.env.NEXT_PUBLIC_API_URL}", {
-            auth: { token }
+        const socket = io(API_ORIGIN, {
+            auth: { token },
+            transports: ["websocket"]
         });
 
         socket.on("connect", () => {
-            console.log("GrowthQuest Real-Time Connected:", socket.id);
+            console.log(
+                "GrowthQuest Real-Time Connected:",
+                socket.id
+            );
         });
 
         socket.on("newNotification", notification => {
@@ -757,10 +737,8 @@ export default function CommunityPage() {
             }
         });
 
-
-
-        // ✅ NEW LISTENER: POST REAL-TIME FEED MEIN DIKHANE KE LIYE
-        socket.on("postCreated", (incomingPost) => {
+        // REAL-TIME NEW POSTS
+        socket.on("postCreated", incomingPost => {
             const formattedPost = {
                 id: incomingPost._id,
                 userId: incomingPost.userId?._id || incomingPost.userId,
@@ -775,23 +753,24 @@ export default function CommunityPage() {
                 likes: incomingPost.likes?.length || 0,
                 likedByMe: false,
                 comments: incomingPost.comments?.length || 0,
-                commentsList: incomingPost.comments || [],
+                commentsList: incomingPost.comments || []
             };
 
-            setPosts((prev) => {
-                const alreadyExists = prev.some(
-                    (p) => String(p.id) === String(formattedPost.id)
+            setPosts(previous => {
+                const alreadyExists = previous.some(
+                    post => String(post.id) === String(formattedPost.id)
                 );
 
-                if (alreadyExists) return prev;
+                if (alreadyExists) return previous;
 
-                return [formattedPost, ...prev];
+                return [formattedPost, ...previous];
             });
         });
-        // REAL-TIME COMMENTS FOR ALL USERS
-        socket.on("postCommented", (data) => {
-            setPosts((previous) =>
-                previous.map((post) =>
+
+        // REAL-TIME COMMENTS
+        socket.on("postCommented", data => {
+            setPosts(previous =>
+                previous.map(post =>
                     String(post.id) === String(data.postId)
                         ? {
                             ...post,
@@ -803,8 +782,8 @@ export default function CommunityPage() {
             );
         });
 
-        // REAL-TIME POST DELETE FOR ALL USERS
-        socket.on("postDeleted", (data) => {
+        // REAL-TIME POST DELETE
+        socket.on("postDeleted", data => {
             const deletedPostId = String(
                 typeof data === "object" ? data.postId : data
             );
@@ -819,7 +798,10 @@ export default function CommunityPage() {
         });
 
         socket.on("connect_error", error => {
-            console.error("Socket connection error:", error.message);
+            console.error(
+                "Socket connection error:",
+                error.message
+            );
         });
 
         return () => {
@@ -841,7 +823,10 @@ export default function CommunityPage() {
         document.addEventListener("mousedown", handleOutsideClick);
 
         return () => {
-            document.removeEventListener("mousedown", handleOutsideClick);
+            document.removeEventListener(
+                "mousedown",
+                handleOutsideClick
+            );
         };
     }, []);
 
@@ -884,7 +869,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/follow/${userId}`,
+                `${API_URL}/community/follow/${userId}`,
                 {
                     method: isFollowing ? "DELETE" : "POST",
                     headers: {
@@ -906,7 +891,6 @@ export default function CommunityPage() {
             );
 
             await refreshCommunityStats();
-
         } catch (error) {
             setCommunityError(error.message);
         } finally {
@@ -927,7 +911,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${id}/like`,
+                `${API_URL}/community/posts/${id}/like`,
                 {
                     method: "POST",
                     headers: {
@@ -953,7 +937,6 @@ export default function CommunityPage() {
                         : post
                 )
             );
-
         } catch (error) {
             setCommunityError(error.message);
         }
@@ -976,7 +959,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                "${process.env.NEXT_PUBLIC_API_URL}/api/community/posts",
+                `${API_URL}/community/posts`,
                 {
                     method: "POST",
                     headers: {
@@ -1015,24 +998,18 @@ export default function CommunityPage() {
                 commentsList: post.comments || []
             };
 
-            // INSTANTLY ADD NEW POST TO FEED
             setPosts(previous => [
                 formattedPost,
                 ...previous
             ]);
 
-            // CLEAR COMPOSER
             setNewPost("");
-
-            // SHOW FEED
             setActiveTab("Feed");
-
         } catch (error) {
             console.error("CREATE POST ERROR:", error);
             setCommunityError(error.message);
         }
     }
-
     // SUBMIT COMMENT
     async function submitComment(postId) {
         const text = (commentInputs[postId] || "").trim();
@@ -1051,7 +1028,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}/comments`,
+                `${API_URL}/community/posts/${postId}/comments`,
                 {
                     method: "POST",
                     headers: {
@@ -1084,7 +1061,6 @@ export default function CommunityPage() {
                 ...previous,
                 [postId]: ""
             }));
-
         } catch (error) {
             setCommunityError(error.message);
         } finally {
@@ -1111,7 +1087,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}/comments/${commentId}`,
+                `${API_URL}/community/posts/${postId}/comments/${commentId}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -1137,11 +1113,11 @@ export default function CommunityPage() {
                         : post
                 )
             );
-
         } catch (error) {
             setCommunityError(error.message);
         }
     }
+
     // DELETE POST
     async function deletePost(postId) {
         const token = localStorage.getItem("gq_token");
@@ -1161,7 +1137,7 @@ export default function CommunityPage() {
             setCommunityError("");
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/community/posts/${postId}`,
+                `${API_URL}/community/posts/${postId}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -1179,7 +1155,6 @@ export default function CommunityPage() {
             setPosts(previous =>
                 previous.filter(post => post.id !== postId)
             );
-
         } catch (error) {
             setCommunityError(error.message);
         }
@@ -1214,9 +1189,11 @@ export default function CommunityPage() {
                             <p className="text-sm font-bold text-white">
                                 New Notification!
                             </p>
+
                             <p className="mt-1 text-xs leading-5 text-zinc-300">
                                 {toastNotification.message}
                             </p>
+
                             <p className="mt-2 text-[10px] text-violet-300">
                                 Just now · GrowthQuest
                             </p>
@@ -1246,9 +1223,11 @@ export default function CommunityPage() {
                         <p className="mb-2 text-xs font-bold uppercase tracking-widest text-violet-300">
                             GROW TOGETHER
                         </p>
+
                         <h1 className="text-3xl font-bold md:text-4xl">
                             Community <span className="text-violet-400">Hub</span>
                         </h1>
+
                         <p className="mt-2 text-sm text-zinc-400">
                             Connect, learn and grow with other learners.
                         </p>
@@ -1258,34 +1237,28 @@ export default function CommunityPage() {
 
                         {/* NOTIFICATION BELL */}
                         <div className="relative" ref={notificationRef}>
+                            <button
+                                onClick={() => {
+                                    enableNotificationSound();
 
-                            {/* NOTIFICATION BELL */}
-                            <div className="relative" ref={notificationRef}>
-                                <button
-                                    onClick={() => {
-                                        enableNotificationSound();
-                                        const nextState = !notificationOpen;
-                                        setNotificationOpen(nextState);
+                                    const nextState = !notificationOpen;
+                                    setNotificationOpen(nextState);
 
-                                        if (nextState) {
-                                            loadNotifications();
-                                        }
-                                    }}
-                                    className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-300 transition hover:bg-violet-500/20"
-                                    aria-label="Notifications"
-                                >
-                                    <Bell size={21} />
+                                    if (nextState) {
+                                        loadNotifications();
+                                    }
+                                }}
+                                className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-300 transition hover:bg-violet-500/20"
+                                aria-label="Notifications"
+                            >
+                                <Bell size={21} />
 
-                                    {unreadCount > 0 && (
-                                        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                                            {unreadCount > 99 ? "99+" : unreadCount}
-                                        </span>
-                                    )}
-                                </button>
-
-                                {/* Aapka existing NOTIFICATION DROPDOWN yahin rehne do */}
-                            </div>
-
+                                {unreadCount > 0 && (
+                                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                                        {unreadCount > 99 ? "99+" : unreadCount}
+                                    </span>
+                                )}
+                            </button>
 
                             {/* NOTIFICATION DROPDOWN */}
                             {notificationOpen && (
@@ -1374,6 +1347,7 @@ export default function CommunityPage() {
                                                         <p className="text-sm font-semibold text-white">
                                                             {setting.label}
                                                         </p>
+
                                                         <p className="mt-1 text-xs text-zinc-400">
                                                             {setting.description}
                                                         </p>
@@ -1487,7 +1461,6 @@ export default function CommunityPage() {
                         </div>
                     </div>
                 </section>
-
                 {/* COMMUNITY STATS */}
                 <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                     {[
@@ -1568,6 +1541,7 @@ export default function CommunityPage() {
                         {/* FEED */}
                         {activeTab === "Feed" && (
                             <div className="space-y-5">
+
                                 {/* CREATE POST */}
                                 <div className="rounded-2xl border border-white/10 bg-[#171622] p-5">
                                     <h2 className="mb-4 font-bold">
@@ -1615,9 +1589,9 @@ export default function CommunityPage() {
                                                         }`}
                                                 >
 
-
                                                     <div className="flex items-center gap-3">
-                                                        {/* SINGLE PROFILE AVATAR */}
+
+                                                        {/* PROFILE AVATAR */}
                                                         <button
                                                             type="button"
                                                             onClick={() => {
@@ -1709,7 +1683,6 @@ export default function CommunityPage() {
                                                                 )}
                                                             </button>
                                                         </div>
-
 
                                                         {/* COMMENTS */}
                                                         {expandedComments[post.id] && (
@@ -1838,6 +1811,7 @@ export default function CommunityPage() {
                             <div className="rounded-2xl border border-white/10 bg-[#171622] p-5">
                                 <div className="mb-6 flex items-center gap-3">
                                     <Trophy className="text-yellow-300" size={24} />
+
                                     <div>
                                         <h2 className="font-bold">Top Learners</h2>
                                         <p className="text-xs text-zinc-500">
@@ -1846,12 +1820,10 @@ export default function CommunityPage() {
                                     </div>
                                 </div>
 
-
                                 {leaderboard.map((user, index) => {
                                     const userId = user.id || user._id;
 
                                     return (
-
                                         <Link
                                             key={userId || index}
                                             href={`/community/profile/${userId}`}
@@ -1876,10 +1848,12 @@ export default function CommunityPage() {
                                                     (user.name || "U").charAt(0).toUpperCase()
                                                 )}
                                             </div>
+
                                             <div className="min-w-0 flex-1">
                                                 <p className="cursor-pointer text-sm font-bold hover:text-violet-300">
                                                     {user.name}
                                                 </p>
+
                                                 <p className="text-xs text-zinc-500">
                                                     Level {user.level}
                                                 </p>
@@ -1891,10 +1865,8 @@ export default function CommunityPage() {
                                         </Link>
                                     );
                                 })}
-
                             </div>
                         )}
-
                         {/* DISCOVER */}
                         {activeTab === "Discover" && (
                             <div className="space-y-4">
@@ -1903,6 +1875,7 @@ export default function CommunityPage() {
                                         className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
                                         size={18}
                                     />
+
                                     <input
                                         value={search}
                                         onChange={e => setSearch(e.target.value)}
@@ -1924,25 +1897,28 @@ export default function CommunityPage() {
                                                 {user.profileImage ? (
                                                     <img
                                                         src={getProfileImageUrl(user.profileImage)}
-                                                        alt={user.name}
+                                                        alt={user.name || "User"}
                                                         className="h-full w-full rounded-full object-cover"
                                                     />
                                                 ) : (
                                                     (user.name || "U").charAt(0)
                                                 )}
                                             </div>
-
-
                                         </Link>
 
                                         <div className="min-w-0 flex-1">
-                                            <p className="font-bold">{user.name}</p>
+                                            <p className="font-bold">
+                                                {user.name}
+                                            </p>
+
                                             <p className="text-xs text-zinc-500">
                                                 {user.username}
                                             </p>
+
                                             <p className="mt-2 text-xs text-violet-300">
                                                 {user.skill}
                                             </p>
+
                                             <p className="mt-1 text-xs text-zinc-500">
                                                 Level {user.level} · {user.xp} XP · {user.streak} day streak
                                             </p>
@@ -2036,7 +2012,7 @@ export default function CommunityPage() {
                                                         {learner.profileImage ? (
                                                             <img
                                                                 src={getProfileImageUrl(learner.profileImage)}
-                                                                alt={learner.name}
+                                                                alt={learner.name || "User"}
                                                                 className="h-full w-full rounded-full object-cover"
                                                             />
                                                         ) : (
@@ -2058,33 +2034,44 @@ export default function CommunityPage() {
                                                 <div className="mt-5 grid grid-cols-2 gap-3">
 
                                                     <div className="rounded-xl bg-white/[0.04] p-3">
-                                                        <p className="text-xs text-zinc-400">Total XP</p>
+                                                        <p className="text-xs text-zinc-400">
+                                                            Total XP
+                                                        </p>
+
                                                         <p className="mt-1 font-bold text-violet-300">
                                                             {learner.xp} XP
                                                         </p>
                                                     </div>
 
                                                     <div className="rounded-xl bg-white/[0.04] p-3">
-                                                        <p className="text-xs text-zinc-400">Streak</p>
+                                                        <p className="text-xs text-zinc-400">
+                                                            Streak
+                                                        </p>
+
                                                         <p className="mt-1 font-bold text-orange-300">
                                                             🔥 {learner.streak} Days
                                                         </p>
                                                     </div>
 
                                                     <div className="rounded-xl bg-white/[0.04] p-3">
-                                                        <p className="text-xs text-zinc-400">Goals</p>
+                                                        <p className="text-xs text-zinc-400">
+                                                            Goals
+                                                        </p>
+
                                                         <p className="mt-1 font-bold text-emerald-300">
                                                             {learner.completedGoals}/{learner.totalGoals}
                                                         </p>
                                                     </div>
 
                                                     <div className="rounded-xl bg-white/[0.04] p-3">
-                                                        <p className="text-xs text-zinc-400">Tasks</p>
+                                                        <p className="text-xs text-zinc-400">
+                                                            Tasks
+                                                        </p>
+
                                                         <p className="mt-1 font-bold text-cyan-300">
                                                             {learner.completedTasks}/{learner.totalTasks}
                                                         </p>
                                                     </div>
-
                                                 </div>
 
                                                 {/* ACTIVE GOALS */}
@@ -2163,7 +2150,6 @@ export default function CommunityPage() {
                                                         </p>
                                                     )}
                                                 </div>
-
                                                 <div className="mt-5">
                                                     <div className="mb-2 flex justify-between text-xs">
                                                         <span className="text-zinc-400">
@@ -2209,6 +2195,7 @@ export default function CommunityPage() {
                             <p className="text-3xl font-bold">
                                 {following.length}
                             </p>
+
                             <p className="mt-1 text-xs text-zinc-400">
                                 Learners you follow
                             </p>
@@ -2245,15 +2232,16 @@ export default function CommunityPage() {
                                         <div
                                             key={userId}
                                             className="mb-4 flex items-center gap-3"
-                                        ><Link
-                                            href={`/community/profile/${userId}`}
-                                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-violet-600/20 text-sm font-bold text-violet-300 hover:bg-violet-600/40"
-                                            title={`View ${user.name}'s profile`}
                                         >
+                                            <Link
+                                                href={`/community/profile/${userId}`}
+                                                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-violet-600/20 text-sm font-bold text-violet-300 hover:bg-violet-600/40"
+                                                title={`View ${user.name}'s profile`}
+                                            >
                                                 {user.profileImage ? (
                                                     <img
                                                         src={getProfileImageUrl(user.profileImage)}
-                                                        alt={user.name}
+                                                        alt={user.name || "User"}
                                                         className="h-full w-full rounded-full object-cover"
                                                     />
                                                 ) : (
@@ -2268,6 +2256,7 @@ export default function CommunityPage() {
                                                 >
                                                     {user.name}
                                                 </Link>
+
                                                 <p className="text-[10px] text-zinc-500">
                                                     Level {user.level}
                                                 </p>
@@ -2300,13 +2289,16 @@ export default function CommunityPage() {
                         <div className="rounded-2xl border border-white/10 bg-[#171622] p-5">
                             <div className="mb-3 flex items-center gap-2">
                                 <Target size={18} className="text-emerald-300" />
-                                <h3 className="font-bold">Community Goals</h3>
+                                <h3 className="font-bold">
+                                    Community Goals
+                                </h3>
                             </div>
 
                             <p className="text-sm leading-6 text-zinc-400">
                                 Learn together, celebrate milestones and inspire each other to keep growing.
                             </p>
                         </div>
+
                     </aside>
                 </section>
 
@@ -2315,6 +2307,6 @@ export default function CommunityPage() {
                 </p>
 
             </main>
-        </div >
+        </div>
     );
 }

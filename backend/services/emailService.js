@@ -1,46 +1,42 @@
 
-import nodemailer from "nodemailer";
-
 export const sendVerificationOtp = async (email, otp) => {
-    const emailUser = process.env.EMAIL_USER;
-    const emailPass = process.env.EMAIL_PASS;
+    const apiKey = process.env.RESEND_API_KEY;
 
-    if (!emailUser || !emailPass) {
-        throw new Error("Email credentials are missing in .env");
+    if (!apiKey) {
+        throw new Error("RESEND_API_KEY is missing in environment variables");
     }
 
-    // Create transporter only when sending email.
-    // This ensures dotenv has already loaded the credentials.
-    const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-            user: emailUser,
-            pass: emailPass
-        }
+    const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            from: "GrowthQuest <onboarding@resend.dev>",
+            to: [email],
+            subject: "Verify your GrowthQuest account",
+            text: `Your GrowthQuest verification OTP is ${otp}. It is valid for 5 minutes. Do not share this OTP with anyone.`,
+            html: `
+                <div style="font-family: Arial; max-width: 500px; margin: auto; padding: 25px;">
+                    <h2 style="color: #4f46e5;">Welcome to GrowthQuest!</h2>
+                    <p>Your verification OTP is:</p>
+                    <h1 style="letter-spacing: 8px;">${otp}</h1>
+                    <p>This OTP expires in 5 minutes.</p>
+                    <p>Never share your OTP with anyone.</p>
+                    <p>— GrowthQuest Team</p>
+                </div>
+            `
+        })
     });
 
-    const mailOptions = {
-        from: `"GrowthQuest" <${emailUser}>`,
-        to: email,
-        subject: "Verify your GrowthQuest account",
+    const result = await response.json();
 
-        text: `Your GrowthQuest verification OTP is ${otp}. It is valid for 5 minutes. Do not share this OTP with anyone.`,
+    if (!response.ok) {
+        console.error("Resend email error:", result);
+        throw new Error(result.message || "Failed to send verification email");
+    }
 
-        html: `
-            <div style="font-family: Arial; max-width: 500px; margin: auto; padding: 25px;">
-                <h2 style="color: #4f46e5;">Welcome to GrowthQuest!</h2>
-                <p>Your verification OTP is:</p>
-                <h1 style="letter-spacing: 8px;">${otp}</h1>
-                <p>This OTP expires in 5 minutes.</p>
-                <p>Never share your OTP with anyone.</p>
-                <p>— GrowthQuest Team</p>
-            </div>
-        `
-    };
-
-    const result = await transporter.sendMail(mailOptions);
-
-    console.log("Verification email sent:", result.messageId);
-
+    console.log("Verification email sent:", result.id);
     return result;
 };

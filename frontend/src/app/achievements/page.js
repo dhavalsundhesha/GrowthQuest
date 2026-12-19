@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-const API = "${process.env.NEXT_PUBLIC_API_URL}/api";
+const API =
+    `${process.env.NEXT_PUBLIC_API_URL || "https://growthquest-backend.onrender.com"}/api`;
 
 export default function AchievementsPage() {
     const [achievements, setAchievements] = useState([]);
@@ -32,7 +33,17 @@ export default function AchievementsPage() {
                 }
             });
 
-            const data = await response.json();
+            const text = await response.text();
+
+            let data;
+
+            try {
+                data = JSON.parse(text);
+            } catch {
+                throw new Error(
+                    `Backend returned invalid response (${response.status}). Check API URL and backend route.`
+                );
+            }
 
             if (!response.ok || !data.success) {
                 throw new Error(data.message || "Unable to load achievements");

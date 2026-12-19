@@ -609,7 +609,9 @@ export default function CommunityPage() {
                 leaderboardResponse,
                 statsResponse
             ] = await Promise.all([
-                fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/users", { headers }),
+                fetch(
+                    `${process.env.NEXT_PUBLIC_API_URL}/api/community/users`
+                ),
                 fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/leaderboard", { headers }),
                 fetch("${process.env.NEXT_PUBLIC_API_URL}/api/community/stats", { headers })
             ]);

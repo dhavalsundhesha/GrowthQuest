@@ -1146,27 +1146,6 @@ router.patch("/follow-requests/:requesterId/accept", async (req, res) => {
 
             const io = req.app.get("io");
 
-            const author = await User.findById(userId)
-                .select("name followers following acceptedConnections profileVisibility");
-
-            if (!author) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Post author not found"
-                });
-            }
-
-            const followersFromUsers = await User.find({
-                following: userId
-            }).select("_id");
-
-            const followerIds = [
-                ...new Set([
-                    ...(author.followers || []).map(id => id.toString()),
-                    ...followersFromUsers.map(user => user._id.toString())
-                ])
-            ];
-
             if (io) {
                 io.to(requesterId.toString()).emit(
                     "newNotification",

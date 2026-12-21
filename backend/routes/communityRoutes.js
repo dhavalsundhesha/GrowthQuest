@@ -1304,42 +1304,9 @@ router.delete("/posts/:postId", async (req, res) => {
 });
 
 
+
 // ADD COMMENT TO COMMUNITY POST
 router.post("/posts/:postId/comments", async (req, res) => {
-
-    // CHECK PRIVATE POST ACCESS BEFORE ALLOWING COMMENTS
-    const postOwner = await User.findById(post.userId)
-        .select("profileVisibility followers acceptedConnections");
-
-    if (!postOwner) {
-        return res.status(404).json({
-            success: false,
-            message: "Post owner not found"
-        });
-    }
-
-    const isOwner = post.userId.toString() === userId.toString();
-
-    const isFollower = (postOwner.followers || []).some(
-        id => id.toString() === userId.toString()
-    );
-
-    const isAccepted = (postOwner.acceptedConnections || []).some(
-        id => id.toString() === userId.toString()
-    );
-
-    if (
-        postOwner.profileVisibility === "private" &&
-        !isOwner &&
-        !isFollower &&
-        !isAccepted
-    ) {
-        return res.status(403).json({
-            success: false,
-            message: "You cannot comment on this private post"
-        });
-    }
-
     try {
         const { postId } = req.params;
         const { text } = req.body;
@@ -1370,6 +1337,7 @@ router.post("/posts/:postId/comments", async (req, res) => {
             });
         }
 
+        // Find post first
         const post = await Post.findById(postId);
 
         if (!post) {
@@ -1379,17 +1347,53 @@ router.post("/posts/:postId/comments", async (req, res) => {
             });
         }
 
+        // Check private post access
+        const postOwner = await User.findById(post.userId)
+            .select("profileVisibility followers acceptedConnections");
+
+        if (!postOwner) {
+            return res.status(404).json({
+                success: false,
+                message: "Post owner not found"
+            });
+        }
+
+        const isOwner =
+            post.userId.toString() === userId.toString();
+
+        const isFollower = (postOwner.followers || []).some(
+            id => id.toString() === userId.toString()
+        );
+
+        const isAccepted = (postOwner.acceptedConnections || []).some(
+            id => id.toString() === userId.toString()
+        );
+
+        if (
+            postOwner.profileVisibility === "private" &&
+            !isOwner &&
+            !isFollower &&
+            !isAccepted
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot comment on this private post"
+            });
+        }
+
+        // Save comment
         post.comments.push({
             userId,
             text: text.trim()
         });
 
-        const savedComment = post.comments[post.comments.length - 1];
-
         await post.save();
 
-        // Notify post owner, but never notify yourself
-        if (post.userId.toString() !== userId.toString()) {
+        const savedComment =
+            post.comments[post.comments.length - 1];
+
+        // Notify post owner
+        if (!isOwner) {
             try {
                 const sender = await User.findById(userId)
                     .select("name");
@@ -1403,7 +1407,6 @@ router.post("/posts/:postId/comments", async (req, res) => {
                     message: `${sender?.name || "Someone"} commented on your post`
                 });
 
-                // Send real-time notification
                 const io = req.app.get("io");
 
                 if (io) {
@@ -1413,13 +1416,17 @@ router.post("/posts/:postId/comments", async (req, res) => {
                     );
                 }
             } catch (notificationError) {
-                console.error("COMMENT NOTIFICATION ERROR:", notificationError);
+                console.error(
+                    "COMMENT NOTIFICATION ERROR:",
+                    notificationError
+                );
             }
         }
 
+        // Return updated comments
         const updatedPost = await Post.findById(postId)
             .populate("comments.userId", "name currentLevel");
-        // BROADCAST COMMENT TO ALL CONNECTED USERS
+
         const io = req.app.get("io");
 
         if (io) {
@@ -1428,7 +1435,8 @@ router.post("/posts/:postId/comments", async (req, res) => {
                 comments: updatedPost.comments
             });
         }
-        res.status(201).json({
+
+        return res.status(201).json({
             success: true,
             message: "Comment added successfully",
             comments: updatedPost.comments
@@ -1437,12 +1445,13 @@ router.post("/posts/:postId/comments", async (req, res) => {
     } catch (error) {
         console.error("ADD COMMENT ERROR:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: error.message || "Could not add comment"
         });
     }
 });
+
 
 // DELETE MY OWN COMMENT
 router.delete("/posts/:postId/comments/:commentId", async (req, res) => {

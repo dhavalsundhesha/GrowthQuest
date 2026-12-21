@@ -21,6 +21,8 @@ import {
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+
+
 function getGoogleEmail(idToken) {
     try {
         const payload = idToken.split(".")[1];
@@ -78,7 +80,7 @@ export default function LoginPage() {
 
         const button = document.getElementById("googleLoginButton");
 
-        if (!button) return;
+        if (!button || googleRendered.current) return;
 
         if (!googleInitialized.current) {
             window.google.accounts.id.disableAutoSelect();
@@ -88,6 +90,11 @@ export default function LoginPage() {
                 auto_select: false,
 
                 callback: (response) => {
+                    if (!response?.credential) {
+                        setError("Google account selection failed.");
+                        return;
+                    }
+
                     const token = response.credential;
 
                     setIdToken(token);
@@ -109,6 +116,7 @@ export default function LoginPage() {
             text: "continue_with",
             width: 300
         });
+        googleRendered.current = true;
 
         googleRendered.current = true;
     }

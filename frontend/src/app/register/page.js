@@ -31,6 +31,9 @@ export default function RegisterPage() {
     const [email, setEmail] = useState("");
     const [otp, setOtp] = useState("");
 
+    const [selectedEmail, setSelectedEmail] = useState("");
+    const googleRendered = useRef(false);
+
     const [otpStep, setOtpStep] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -44,41 +47,53 @@ export default function RegisterPage() {
         const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
         if (!clientId) {
-            setError("Google Client ID is missing in frontend .env.local");
+            setError("Google Client ID is missing.");
             return;
         }
 
         if (!window.google?.accounts?.id) return;
 
-        if (googleInitialized.current) return;
-
-        window.google.accounts.id.initialize({
-            client_id: clientId,
-
-            callback: (response) => {
-                setIdToken(response.credential);
-                setError("");
-                setMessage("Google account selected successfully.");
-            }
-        });
-
         const button = document.getElementById("googleRegisterButton");
 
-        if (button) {
-            button.innerHTML = "";
+        if (!button || googleRendered.current) return;
 
-            window.google.accounts.id.renderButton(button, {
-                theme: "filled_black",
-                size: "large",
-                shape: "rect",
-                text: "continue_with",
-                width: 300
+        if (!googleInitialized.current) {
+            window.google.accounts.id.disableAutoSelect();
+
+            window.google.accounts.id.initialize({
+                client_id: clientId,
+                auto_select: false,
+
+                callback: (response) => {
+                    if (!response?.credential) {
+                        setError("Google account selection failed.");
+                        return;
+                    }
+
+                    const token = response.credential;
+
+                    setIdToken(token);
+                    setSelectedEmail(getGoogleEmail(token));
+                    setError("");
+                    setMessage("Google account selected successfully.");
+                }
             });
 
             googleInitialized.current = true;
         }
-    }
 
+        button.innerHTML = "";
+
+        window.google.accounts.id.renderButton(button, {
+            theme: "filled_black",
+            size: "large",
+            shape: "rect",
+            text: "continue_with",
+            width: 300
+        });
+
+        googleRendered.current = true;
+    }
     // WAIT FOR GOOGLE SCRIPT
 
     useEffect(() => {
@@ -390,6 +405,19 @@ export default function RegisterPage() {
                                     id="googleRegisterButton"
                                     className="flex min-h-[44px] justify-center"
                                 ></div>
+                                {selectedEmail && (
+                                    <div className="mb-5 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-center">
+                                        <p className="text-xs text-zinc-400">
+                                            Selected Google Email
+                                        </p>
+                                        <p className="mt-2 break-all text-sm text-green-400">
+                                            {selectedEmail}
+                                        </p>
+                                        <p className="mt-2 text-xs text-green-400">
+                                            Google account selected ✓
+                                        </p>
+                                    </div>
+                                )}
 
                             </div>
 

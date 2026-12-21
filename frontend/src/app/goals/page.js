@@ -203,6 +203,11 @@ export default function MyGoalsPage() {
     async function handleUpdateGoal(e) {
         e.preventDefault();
 
+        if (!editGoal || !editGoal._id) {
+            alert("Goal not defined. Please close and reopen Edit Goal.");
+            return;
+        }
+
         try {
             setSaving(true);
 
@@ -225,8 +230,9 @@ export default function MyGoalsPage() {
             await loadGoals();
 
             alert("Goal updated successfully!");
+
         } catch (err) {
-            alert(err.message);
+            alert(err.message || "Goal update failed");
         } finally {
             setSaving(false);
         }

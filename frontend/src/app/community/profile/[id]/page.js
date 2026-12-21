@@ -20,11 +20,16 @@ import {
     ChevronDown,
 } from "lucide-react";
 
-const API = "${process.env.NEXT_PUBLIC_API_URL}/api/community";
 
-const API_ORIGIN = (
-    process.env.NEXT_PUBLIC_API_URL || "${process.env.NEXT_PUBLIC_API_URL}"
-).replace(/\/api\/?$/, "").replace(/\/$/, "");
+const API_BASE_URL = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://growthquest-backend.onrender.com"
+).replace(/\/+$/, "");
+
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
+
+const API = `${API_ORIGIN}/api/community`;
+
 
 const getProfileImageUrl = (image) => {
     if (!image) return null;

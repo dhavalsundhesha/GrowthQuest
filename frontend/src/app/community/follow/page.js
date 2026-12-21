@@ -14,8 +14,15 @@ import {
     Search
 } from "lucide-react";
 
-const API = "${process.env.NEXT_PUBLIC_API_URL}/api/community";
-const API_ORIGIN = "${process.env.NEXT_PUBLIC_API_URL}";
+
+const API_BASE = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://growthquest-backend.onrender.com"
+).replace(/\/+$/, "");
+
+const API_ORIGIN = API_BASE.replace(/\/api\/?$/i, "");
+
+const API = `${API_ORIGIN}/api/community`;
 
 function getProfileImageUrl(profileImage) {
     if (!profileImage) return "";

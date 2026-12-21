@@ -63,11 +63,12 @@ export default function LoginPage() {
     const [message, setMessage] = useState("");
 
     // GOOGLE SIGN-IN INITIALIZATION
+    // GOOGLE SIGN-IN INITIALIZATION
     function initializeGoogle() {
         const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
         if (!clientId) {
-            setError("Google Client ID is missing in frontend .env.local");
+            setError("Google Client ID is missing.");
             return;
         }
 
@@ -77,9 +78,7 @@ export default function LoginPage() {
 
         const button = document.getElementById("googleLoginButton");
 
-        if (!button || googleRendered.current) {
-            return;
-        }
+        if (!button) return;
 
         if (!googleInitialized.current) {
             window.google.accounts.id.disableAutoSelect();
@@ -93,7 +92,6 @@ export default function LoginPage() {
 
                     setIdToken(token);
                     setSelectedEmail(getGoogleEmail(token));
-
                     setError("");
                     setMessage("Google account selected successfully.");
                 }
@@ -101,7 +99,20 @@ export default function LoginPage() {
 
             googleInitialized.current = true;
         }
+
+        button.innerHTML = "";
+
+        window.google.accounts.id.renderButton(button, {
+            theme: "filled_black",
+            size: "large",
+            shape: "rect",
+            text: "continue_with",
+            width: 300
+        });
+
+        googleRendered.current = true;
     }
+
     // WAIT FOR GOOGLE SCRIPT AND BUTTON
     useEffect(() => {
         const interval = setInterval(() => {

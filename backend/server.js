@@ -31,13 +31,19 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
-const CLIENT_URL =
-    process.env.CLIENT_URL || "http://localhost:3000";
+const allowedOrigins = [
+    "http://localhost:3000",
+    "https://growthquest-ai.vercel.app",
+    ...(process.env.CLIENT_URL || "")
+        .split(",")
+        .map(url => url.trim())
+        .filter(Boolean)
+];
 
 // SOCKET.IO SETUP
 const io = new Server(httpServer, {
     cors: {
-        origin: CLIENT_URL,
+        origin: allowedOrigins,
         methods: ["GET", "POST", "PATCH", "DELETE"]
     }
 });
@@ -94,7 +100,9 @@ app.use(
 );
 
 app.use(cors({
-    origin: CLIENT_URL
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 // BODY PARSER

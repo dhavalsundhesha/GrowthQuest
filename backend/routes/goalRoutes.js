@@ -997,9 +997,11 @@ router.patch("/:goalId/update", async (req, res) => {
             title,
             topic,
             description,
+            goalType,
             estimatedMinutes,
             deadline,
             priority,
+            dailyAvailableMinutes,
             source
         } = req.body;
 
